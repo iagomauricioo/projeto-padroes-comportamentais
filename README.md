@@ -65,3 +65,19 @@ Teste:
 ```bash
 java -cp out br.edu.clinica.test.ObserverTest
 ```
+
+## Visitor — Yann Fellype
+
+Antes, o `VisitaService` percorria os registros com `if (r instanceof RegistroConsulta) / else if (r instanceof RegistroPrescricao)`. Cada operação nova exigia outro bloco de `instanceof`.
+
+- `visitor/RegistroClinicoVisitor`: interface com `visitarConsulta(...)` e `visitarPrescricao(...)`
+- `visitor/CalculoCustoVisitor`: soma o custo de consultas e prescrições
+- `visitor/ExportacaoAuditoriaVisitor`: gera uma linha de exportação por registro
+- `model/RegistroClinico` e subclasses: método `aceitar(visitor)` (double dispatch)
+- `service/VisitaService`: aplica o visitor na lista, sem `instanceof`
+
+Teste:
+
+```bash
+java -cp out br.edu.clinica.test.VisitorTest
+```

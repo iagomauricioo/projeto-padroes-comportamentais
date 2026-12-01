@@ -23,9 +23,9 @@ public class RelatorioController {
     public void executarVisitante(){
         view.titulo("Visitor — Operação sobre registros diversos");
         List<RegistroClinico> registros = List.of(
-                new RegistroConsulta("c-001"),
-                new RegistroPrescricao("p-010"),
-                new RegistroConsulta("c-002")
+                new RegistroConsulta("c-001", "Cardiologia", 320.00),
+                new RegistroPrescricao("p-010", "Amoxicilina 500mg", 2, 45.00),
+                new RegistroConsulta("c-002", "Pediatria", 250.00)
         );
         visitaService.visitarRegistros(registros);
         view.linha();

@@ -1,25 +1,33 @@
 package br.edu.clinica.service;
 
 import br.edu.clinica.model.RegistroClinico;
-import br.edu.clinica.model.RegistroConsulta;
-import br.edu.clinica.model.RegistroPrescricao;
+import br.edu.clinica.visitor.CalculoCustoVisitor;
+import br.edu.clinica.visitor.ExportacaoAuditoriaVisitor;
+import br.edu.clinica.visitor.RegistroClinicoVisitor;
 
 import java.util.List;
 
+/**
+ * Serviço refatorado com o padrão Visitor, substituindo checagens instanceof
+ * por Double Dispatch (r.aceitar(visitor)).
+ */
 public class VisitaService {
 
-    public void visitarRegistros(List<RegistroClinico> registros) {
-        // PADRÃO SUGERIDO: VISITOR
-        // Ideia: um Visitor percorre diferentes tipos de registros e aplica uma operação
-        // (ex.: calcular custo, auditar, exportar).
-        // TODO alunos: criar Visitor/Visitable e mover o if para double dispatch.
+    public void aplicarVisitor(List<RegistroClinico> registros, RegistroClinicoVisitor visitor) {
         for (RegistroClinico r : registros) {
-            if (r instanceof RegistroConsulta) {
-                System.out.println("[Service] Visitando consulta: " + r.getId());
-            } else if (r instanceof RegistroPrescricao) {
-                System.out.println("[Service] Visitando prescrição: " + r.getId());
-            }
+            r.aceitar(visitor);
         }
     }
 
+    public void visitarRegistros(List<RegistroClinico> registros) {
+        CalculoCustoVisitor custoVisitor = new CalculoCustoVisitor();
+        aplicarVisitor(registros, custoVisitor);
+        System.out.printf("[Service - Visitor] Faturamento total calculado (%d consultas, %d prescrições): R$ %.2f%n",
+                custoVisitor.getTotalConsultas(),
+                custoVisitor.getTotalPrescricoes(),
+                custoVisitor.getCustoTotal());
+
+        ExportacaoAuditoriaVisitor exportVisitor = new ExportacaoAuditoriaVisitor();
+        aplicarVisitor(registros, exportVisitor);
+    }
 }
